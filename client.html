@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Media Chat</title>
+</head>
+<body>
+  <ul id="messages"></ul>
+  <form id="form" enctype="multipart/form-data">
+    <input type="text" id="input" autocomplete="off" placeholder="Type a message..." />
+    <input type="file" id="fileInput" accept="image/*,video/*" />
+    <button type="submit">Send</button>
+  </form>
+
+  <!-- Socket.IO Client -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+    const fileInput = document.getElementById('fileInput');
+    const messages = document.getElementById('messages');
+
+    // Listen for incoming messages
+    socket.on('chat message', (msg) => {
+      const item = document.createElement('li');
+      if (msg.fileUrl) {
+        // If the message contains a media URL, create an appropriate element
+        if (msg.type === 'image') {
+          const img = document.createElement('img');
+          img.src = msg.fileUrl;
+          img.style.maxWidth = '200px';
+          item.appendChild(img);
+        } else if (msg.type === 'video') {
+          const video = document.createElement('video');
+          video.src = msg.fileUrl;
+          video.controls = true;
+          video.style.maxWidth = '200px';
+          item.appendChild(video);
+        }
+      }
+      // Append the text content
+      item.appendChild(document.createTextNode(msg.text || ''));
+      messages.appendChild(item);
+      window.scrollTo(0, document.body.scrollHeight);
+    });
+
+    // Handle form submission (sending a message)
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = input.value;
+      const file = fileInput.files[0];
+      let fileUrl = null;
+      let fileType = null;
+
+      // 1. If a file is selected, upload it first
+      if (file) {
+        const formData = new FormData();
+        formData.append('media', file);
+
+        try {
+          const response = await fetch('/upload', {
+            method: 'POST',
+            body: formData,
+          });
+          const data = await response.json();
+          if (data.url) {
+            fileUrl = data.url;
+            fileType = file.type.startsWith('image/') ? 'image' : 'video';
+          }
+        } catch (error) {
+          console.error('Upload failed:', error);
+          return;
+        }
+      }
+
+      // 2. If there is text or a file, emit the message via Socket.IO
+      if (text || fileUrl) {
+        socket.emit('chat message', {
+          text: text,
+          fileUrl: fileUrl,
+          type: fileType
+        });
+      }
+
+      // Clear inputs
+      input.value = '';
+      fileInput.value = '';
+    });
+  </script>
+</body>
+</html>

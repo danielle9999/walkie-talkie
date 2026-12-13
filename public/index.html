@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media Chat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Join screen -->
+  <div id="join" class="join">
+    <form id="join-form" class="join-card">
+      <h1>Media Chat</h1>
+      <p>Pick a name to join the room.</p>
+      <input id="name" maxlength="20" placeholder="Your name" autocomplete="off" autofocus>
+      <button type="submit">Join</button>
+      <div id="join-error" class="error"></div>
+    </form>
+  </div>
+
+  <!-- Chat screen -->
+  <div id="app" class="app hidden">
+    <header>
+      <strong>Media Chat</strong>
+      <span id="online" class="online"></span>
+    </header>
+
+    <main id="messages" class="messages"></main>
+    <div id="typing" class="typing"></div>
+
+    <div id="preview" class="preview hidden">
+      <div id="preview-thumb"></div>
+      <div class="preview-info">
+        <span id="preview-name"></span>
+        <div class="bar"><div id="bar-fill"></div></div>
+      </div>
+      <button id="preview-cancel" type="button" title="Remove">&times;</button>
+    </div>
+
+    <form id="composer" class="composer">
+      <label class="attach" title="Attach photo or video">
+        &#128206;
+        <input id="file" type="file" accept="image/*,video/*" hidden>
+      </label>
+      <input id="text" placeholder="Type a message" maxlength="2000" autocomplete="off">
+      <button type="button" id="mic-btn" class="attach" title="Record Voice Note">🎤</button>
+      <button type="submit" id="send">Send</button>
+    </form>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
